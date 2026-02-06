@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   nginx:
     image: nginx:alpine
@@ -26,7 +24,9 @@ services:
     build: ./apps/orders-service
     environment:
       - NODE_ENV=production
-      - MONGO_URL=${MONGO_URL}
+      - MONGO_URL=mongodb://mongo:27017/instyle-orders
+    depends_on:
+      - mongo
     networks:
       - instyle-network
 
@@ -34,7 +34,9 @@ services:
     build: ./apps/product-service
     environment:
       - NODE_ENV=production
-      - DATABASE_URL=${DATABASE_URL}
+      - DATABASE_URL=postgresql://postgres:password@postgres:5432/instyle-products
+    depends_on:
+      - postgres
     networks:
       - instyle-network
 
@@ -49,6 +51,26 @@ services:
     image: redis:alpine
     ports:
       - "6379:6379"
+    networks:
+      - instyle-network
+
+  mongo:
+    image: mongo:latest
+    ports:
+      - "27017:27017"
+    environment:
+      - MONGO_INITDB_DATABASE=instyle-orders
+    networks:
+      - instyle-network
+
+  postgres:
+    image: postgres:15
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_DB=instyle-products
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=password
     networks:
       - instyle-network
 
