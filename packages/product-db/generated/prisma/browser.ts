@@ -27,3 +27,8 @@ export type Product = Prisma.ProductModel
  * 
  */
 export type Category = Prisma.CategoryModel
+/**
+ * Model Order
+ * 
+ */
+export type Order = Prisma.OrderModel

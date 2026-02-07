@@ -16,7 +16,8 @@
     "@repo/product-db": "workspace:*",
     "cors": "^2.8.5",
     "dotenv": "^17.2.3",
-    "express": "^5.0.3"
+    "express": "^5.0.3",
+    "tsx": "^4.20.5"
   },
   "devDependencies": {
     "@repo/typescript-config": "workspace:*",

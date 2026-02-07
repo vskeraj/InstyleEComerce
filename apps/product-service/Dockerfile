@@ -2,24 +2,23 @@ FROM node:18-alpine
 
 WORKDIR /app
 
-# Copy package files
-COPY package.json ./
-COPY pnpm-lock.yaml ./
-
 # Install pnpm
 RUN npm install -g pnpm
 
-# Install dependencies
+# Copy root package files (build context is repo root)
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+
+# Copy workspace packages and this app so pnpm install can resolve workspace deps
+COPY packages ./packages
+COPY apps/product-service ./apps/product-service
+
+# Install all workspace dependencies
 RUN pnpm install --frozen-lockfile
 
-# Copy source code
-COPY . .
+WORKDIR /app/apps/product-service
 
-# Build the application
-RUN pnpm run build
+# Expose port (product-service runs on 8000 in code; adjust if needed)
+EXPOSE 8000
 
-# Expose port
-EXPOSE 8002
-
-# Start the application
-CMD ["pnpm", "start"]
+# Run with tsx (no separate build step)
+CMD ["pnpm", "exec", "tsx", "src/index.ts"]
