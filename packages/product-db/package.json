@@ -6,12 +6,16 @@
     "postinstall": "prisma generate",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev --skip-generate",
+    "db:reset": "prisma migrate reset",
     "db:deploy": "prisma migrate deploy",
-    "db:studio": "prisma studio"
+    "db:studio": "prisma studio",
+    "db:seed": "prisma db seed"
   },
   "devDependencies": {
     "@types/node": "^25.0.5",
+    "dotenv": "^16.4.5",
     "prisma": "^6.16.0",
+    "tsx": "^4.20.5",
     "@repo/typescript-config": "workspace:*"
   },
   "dependencies": {

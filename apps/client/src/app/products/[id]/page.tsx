@@ -1,72 +1,90 @@
 import ProductInteraction from "@/components/ProductInteraction";
-import { ProductType } from "@/types";
 import Image from "next/image";
+import { notFound } from "next/navigation";
+import { getProduct } from "@/api/products";
 
-// TEMPORARY
-const product: ProductType = {
-  id: 1,
-  name: "Adidas CoreFit T-Shirt",
-  shortDescription:
-    "Lorem ipsum dolor sit amet consect adipisicing elit lorem ipsum dolor sit.",
-  description:
-    "Lorem ipsum dolor sit amet consect adipisicing elit lorem ipsum dolor sit. Lorem ipsum dolor sit amet consect adipisicing elit lorem ipsum dolor sit. Lorem ipsum dolor sit amet consect adipisicing elit lorem ipsum dolor sit.",
-  price: 59.9,
-  sizes: ["xs", "s", "m", "l", "xl"],
-  colors: ["gray", "purple", "green"],
-  images: {
-    gray: "/products/1g.png",
-    purple: "/products/1p.png",
-    green: "/products/1gr.png",
-  },
-};
-
-export const generateMetadata = async ({
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+export async function generateMetadata({
   params,
 }: {
-  params: { id: string };
-}) => {
-  // TODO:get the product from db
-  // TEMPORARY
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  const product = await getProduct(id);
+
+  if (!product) {
+    return {
+      title: "Product not found",
+      description: "Product not found",
+    };
+  }
+
   return {
     title: product.name,
-    describe: product.description,
+    description: product.shortDescription ?? product.description,
   };
-};
+}
 
-const ProductPage = async ({
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+export default async function ProductPage({
   params,
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ color: string; size: string }>;
-}) => {
-  const { size, color } = await searchParams;
+  searchParams: Promise<{ color?: string; size?: string }>;
+}) {
+  const { id } = await params;
+  const resolvedSearchParams = await searchParams;
 
-  const selectedSize = size || (product.sizes[0] as string);
-  const selectedColor = color || (product.colors[0] as string);
+  const product = await getProduct(id);
+  if (!product) return notFound();
+
+  const selectedSize =
+    resolvedSearchParams.size ||
+    (product.sizes?.length ? product.sizes[0] : "");
+  const selectedColor =
+    resolvedSearchParams.color ||
+    (product.colors?.length ? product.colors[0] : "");
+
+  const imageSrc =
+    (selectedColor && product.images?.[selectedColor]) ??
+    (product.images && Object.values(product.images)[0]) ??
+    "";
+
   return (
     <div className="flex flex-col gap-4 lg:flex-row md:gap-12 mt-12">
       {/* IMAGE */}
       <div className="w-full lg:w-5/12 relative aspect-[2/3]">
-        <Image
-          src={product.images?.[selectedColor] || ""}
-          alt={product.name}
-          fill
-          className="object-contain rounded-md"
-        />
+        {imageSrc ? (
+          <Image
+            src={imageSrc}
+            alt={product.name}
+            fill
+            className="object-contain rounded-md"
+            sizes="(max-width: 1024px) 100vw, 50vw"
+          />
+        ) : (
+          <div className="w-full h-full bg-gray-100 rounded-md flex items-center justify-center text-gray-400">
+            No image
+          </div>
+        )}
       </div>
+
       {/* DETAILS */}
       <div className="w-full lg:w-7/12 flex flex-col gap-4">
         <h1 className="text-2xl font-medium">{product.name}</h1>
+        {product.shortDescription && (
+          <p className="text-gray-500 text-sm">{product.shortDescription}</p>
+        )}
         <p className="text-gray-500">{product.description}</p>
-        <h2 className="text-2xl font-semibold">${product.price.toFixed(2)}</h2>
+        <h2 className="text-2xl font-semibold">
+          ${(product.price / 100).toFixed(2)}
+        </h2>
+
         <ProductInteraction
           product={product}
-          selectedSize={selectedSize}
-          selectedColor={selectedColor}
+          selectedSize={selectedSize ?? ""}
+          selectedColor={selectedColor ?? ""}
         />
+
         {/* CARD INFO */}
         <div className="flex items-center gap-2 mt-4">
           <Image
@@ -91,17 +109,19 @@ const ProductPage = async ({
             className="rounded-md"
           />
         </div>
+
         <p className="text-gray-500 text-xs">
           By clicking Pay Now, you agree to our{" "}
-          <span className="underline hover:text-black">Terms & Conditions</span>{" "}
-          and <span className="underline hover:text-black">Privacy Policy</span>
-          . You authorize us to charge your selected payment method for the
-          total amount shown. All sales are subject to our return and{" "}
+          <span className="underline hover:text-black">
+            Terms & Conditions
+          </span>{" "}
+          and{" "}
+          <span className="underline hover:text-black">Privacy Policy</span>. You
+          authorize us to charge your selected payment method for the total
+          amount shown. All sales are subject to our return and{" "}
           <span className="underline hover:text-black">Refund Policies</span>.
         </p>
       </div>
     </div>
   );
-};
-
-export default ProductPage;
+}

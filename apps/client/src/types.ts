@@ -5,10 +5,12 @@ export type ProductType = {
   name: string;
   shortDescription: string;
   description: string;
+  /** Price in cents (from product-service) */
   price: number;
-  sizes: [string, ...string[]];
-  colors: [string, ...string[]];
+  sizes: string[];
+  colors: string[];
   images: Record<string, string>;
+  categorySlug: string;
 };
 
 export type ProductsType = ProductType[];

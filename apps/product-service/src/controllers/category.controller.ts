@@ -2,37 +2,28 @@ import { PrismaTypes, prisma } from "@repo/product-db";
 import { Request, Response } from "express";
 
 export const createCategory = async (req: Request, res: Response) => {
-  console.log("createCategory");
-  const data: PrismaTypes.CategoryCreateInput = req.body;
-
-  const category = await prisma.category.create({ data });
+  const category = await prisma.category.create({ data: req.body });
   res.status(201).json(category);
 };
 
 export const updateCategory = async (req: Request, res: Response) => {
   const { id } = req.params;
-  const data: PrismaTypes.CategoryUpdateInput = req.body;
-
   const category = await prisma.category.update({
     where: { id: Number(id) },
-    data,
+    data: req.body as PrismaTypes.CategoryUpdateInput,
   });
-
   return res.status(200).json(category);
 };
 
 export const deleteCategory = async (req: Request, res: Response) => {
   const { id } = req.params;
-
   const category = await prisma.category.delete({
     where: { id: Number(id) },
   });
-
   return res.status(200).json(category);
 };
 
 export const getCategories = async (req: Request, res: Response) => {
   const categories = await prisma.category.findMany();
-
   return res.status(200).json(categories);
 };

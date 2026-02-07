@@ -13,12 +13,17 @@
   "license": "ISC",
   "devDependencies": {
     "@repo/typescript-config": "workspace:*",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.3",
     "@types/node": "^20",
     "tsx": "^4.20.5",
     "typescript": "^5.9.2"
   },
   "dependencies": {
-    "@clerk/fastify": "^2.6.14",
-    "fastify": "^5.5.0"
+    "@clerk/express": "^1.7.62",
+    "@repo/product-db": "workspace:*",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^5.0.3"
   }
 }

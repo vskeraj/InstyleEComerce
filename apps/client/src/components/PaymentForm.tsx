@@ -1,12 +1,15 @@
 import { PaymentFormInputs, paymentFormSchema } from "@/types";
 import { zodResolver } from "@hookform/resolvers/zod";
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-import { ArrowRight, ShoppingCart } from "lucide-react";
+import { ShoppingCart } from "lucide-react";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
 import { SubmitHandler, useForm } from "react-hook-form";
 
-const PaymentForm = () => {
+type PaymentFormProps = {
+  onCheckout: (data: PaymentFormInputs) => Promise<void>;
+  isSubmitting?: boolean;
+};
+
+const PaymentForm = ({ onCheckout, isSubmitting }: PaymentFormProps) => {
   const {
     register,
     handleSubmit,
@@ -16,11 +19,9 @@ const PaymentForm = () => {
     resolver: zodResolver(paymentFormSchema),
   });
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const router = useRouter();
-
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const handlePaymentForm: SubmitHandler<PaymentFormInputs> = (data) => {};
+  const handlePaymentForm: SubmitHandler<PaymentFormInputs> = (data) => {
+    return onCheckout(data);
+  };
 
   return (
     <form
@@ -123,9 +124,10 @@ const PaymentForm = () => {
       </div>
       <button
         type="submit"
-        className="w-full bg-gray-800 hover:bg-gray-900 transition-all duration-300 text-white p-2 rounded-lg cursor-pointer flex items-center justify-center gap-2"
+        disabled={isSubmitting}
+        className="w-full bg-gray-800 hover:bg-gray-900 transition-all duration-300 text-white p-2 rounded-lg cursor-pointer flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
       >
-        Checkout
+        {isSubmitting ? "Placing order…" : "Checkout"}
         <ShoppingCart className="w-3 h-3" />
       </button>
     </form>
